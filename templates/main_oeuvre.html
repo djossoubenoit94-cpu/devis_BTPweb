@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Main-d'œuvre — Devis BTP{% endblock %}
+{% block content %}
+<h1>Main-d'œuvre</h1>
+<p class="muted mb">Prestations — prix libres selon votre chantier</p>
+
+<div class="card">
+  <h2>Ajouter une prestation</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="add">
+    <div class="row">
+      <div><label>Désignation *</label><input type="text" name="name" required></div>
+      <div>
+        <label>Unité</label>
+        <select name="unit">{% for u in units %}<option {% if u=='forfait' %}selected{% endif %}>{{ u }}</option>{% endfor %}</select>
+      </div>
+      <div><label>Prix (FCFA)</label><input type="number" name="price" value="0" min="0" step="500"></div>
+    </div>
+    <label>Description</label>
+    <input type="text" name="description">
+    <button type="submit" class="btn btn-primary">Ajouter</button>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr><th>Désignation</th><th>Unité</th><th>Prix</th><th></th></tr></thead>
+    <tbody>
+    {% for l in labor %}
+      <tr>
+        <td><strong>{{ l.name }}</strong></td>
+        <td>{{ l.unit }}</td>
+        <td>
+          <form method="post" class="flex">
+            <input type="hidden" name="action" value="update">
+            <input type="hidden" name="id" value="{{ l.id }}">
+            <input type="hidden" name="name" value="{{ l.name }}">
+            <input type="hidden" name="description" value="{{ l.description or '' }}">
+            <input type="hidden" name="unit" value="{{ l.unit }}">
+            <input type="number" name="price" value="{{ l.price|int }}" min="0" step="500" style="width:120px;margin:0;">
+            <button class="btn btn-sm btn-dark">OK</button>
+          </form>
+        </td>
+        <td>
+          <form method="post" onsubmit="return confirm('Supprimer ?')">
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="id" value="{{ l.id }}">
+            <button class="btn btn-sm btn-outline">✕</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Mon entreprise — Devis BTP{% endblock %}
+{% block content %}
+<h1>Mon entreprise</h1>
+<p class="muted mb">Ces informations et le logo apparaissent sur <strong>tous</strong> vos devis PDF.</p>
+
+{% if not company.name or not company.logo_path %}
+<div class="alert alert-warning">
+  <strong>Obligatoire :</strong> nom de l'entreprise + logo (PNG ou JPG).
+</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="card">
+  <h2>Informations générales</h2>
+  <div class="row">
+    <div>
+      <label>Nom de l'entreprise *</label>
+      <input type="text" name="name" value="{{ company.name or '' }}" required placeholder="Ex : CORNERSTONE BUILDERS">
+    </div>
+    <div>
+      <label>Responsable</label>
+      <input type="text" name="manager" value="{{ company.manager or '' }}">
+    </div>
+  </div>
+  <label>Activité principale</label>
+  <input type="text" name="activity" value="{{ company.activity or 'Tous travaux de construction bâtiment' }}">
+  <label>Description</label>
+  <textarea name="description" rows="2">{{ company.description or '' }}</textarea>
+
+  <h2>Logo de l'entreprise *</h2>
+  <p class="muted mb">Le logo restera affiché sur chaque devis PDF.</p>
+  <input type="file" name="logo" accept=".png,.jpg,.jpeg,.webp">
+  {% if company.logo_path %}
+  <p class="mt"><img src="{{ url_for('uploaded_file', filename=company.logo_path.split('/')[-1]) }}" class="logo-preview" alt="Logo"></p>
+  <p class="muted">Logo actuel — vous pouvez le remplacer ci-dessus.</p>
+  {% endif %}
+
+  <h2>Coordonnées</h2>
+  <div class="row">
+    <div><label>Téléphone</label><input type="tel" name="phone" value="{{ company.phone or '' }}"></div>
+    <div><label>WhatsApp</label><input type="tel" name="whatsapp" value="{{ company.whatsapp or '' }}"></div>
+    <div><label>Email</label><input type="email" name="email" value="{{ company.email or '' }}"></div>
+  </div>
+  <label>Adresse</label>
+  <input type="text" name="address" value="{{ company.address or '' }}">
+  <div class="row">
+    <div><label>Pays</label><input type="text" name="country" value="{{ company.country or 'Bénin' }}"></div>
+    <div><label>Département</label><input type="text" name="department" value="{{ company.department or '' }}"></div>
+    <div><label>Commune</label><input type="text" name="commune" value="{{ company.commune or '' }}"></div>
+  </div>
+  <div class="row">
+    <div><label>Arrondissement</label><input type="text" name="arrondissement" value="{{ company.arrondissement or '' }}"></div>
+    <div><label>Quartier</label><input type="text" name="quartier" value="{{ company.quartier or '' }}"></div>
+  </div>
+
+  <h2>Administratif (facultatif)</h2>
+  <div class="row">
+    <div><label>IFU</label><input type="text" name="ifu" value="{{ company.ifu or '' }}"></div>
+    <div><label>RCCM</label><input type="text" name="rccm" value="{{ company.rccm or '' }}"></div>
+  </div>
+
+  <h2>Couleurs PDF</h2>
+  <div class="row">
+    <div><label>Couleur principale</label><input type="color" name="primary_color" value="{{ company.primary_color or '#17324D' }}"></div>
+    <div><label>Couleur secondaire</label><input type="color" name="secondary_color" value="{{ company.secondary_color or '#F28C28' }}"></div>
+    <div>
+      <label>Position du logo</label>
+      <select name="logo_position">
+        <option value="left" {% if company.logo_position != 'right' %}selected{% endif %}>Gauche</option>
+        <option value="right" {% if company.logo_position == 'right' %}selected{% endif %}>Droite</option>
+      </select>
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary btn-block">ENREGISTRER</button>
+</form>
+{% endblock %}

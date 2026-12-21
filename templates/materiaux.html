@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Matériaux — Devis BTP{% endblock %}
+{% block content %}
+<h1>Matériaux</h1>
+<p class="muted mb">Catalogue modifiable — prix selon votre marché local</p>
+
+<div class="card">
+  <h2>Ajouter un matériau</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="add">
+    <div class="row">
+      <div><label>Nom *</label><input type="text" name="name" required></div>
+      <div><label>Catégorie</label><input type="text" name="category" value="Autres"></div>
+      <div>
+        <label>Unité</label>
+        <select name="unit">{% for u in units %}<option>{{ u }}</option>{% endfor %}</select>
+      </div>
+      <div><label>Prix (FCFA)</label><input type="number" name="price" value="0" min="0" step="50"></div>
+    </div>
+    <label><input type="checkbox" name="is_brick" value="1"> C'est une brique / un parpaing</label>
+    <div class="row mt">
+      <div><label>Longueur cm</label><input type="number" name="length_cm" step="0.1"></div>
+      <div><label>Largeur cm</label><input type="number" name="width_cm" step="0.1"></div>
+      <div><label>Hauteur cm</label><input type="number" name="height_cm" step="0.1"></div>
+    </div>
+    <button type="submit" class="btn btn-primary">Ajouter</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Catalogue ({{ materials|length }})</h2>
+  <table>
+    <thead><tr><th>Nom</th><th>Catégorie</th><th>Unité</th><th>Prix</th><th>Dimensions</th><th></th></tr></thead>
+    <tbody>
+    {% for m in materials %}
+      <tr>
+        <td>
+          <form method="post" class="flex" style="gap:0.4rem;flex-wrap:wrap;">
+            <input type="hidden" name="action" value="update">
+            <input type="hidden" name="id" value="{{ m.id }}">
+            <input type="hidden" name="category" value="{{ m.category }}">
+            <input type="hidden" name="name" value="{{ m.name }}">
+            <input type="hidden" name="unit" value="{{ m.unit }}">
+            <input type="hidden" name="length_cm" value="{{ m.length_cm or '' }}">
+            <input type="hidden" name="width_cm" value="{{ m.width_cm or '' }}">
+            <input type="hidden" name="height_cm" value="{{ m.height_cm or '' }}">
+            <strong>{{ m.name }}</strong>
+        </td>
+        <td>{{ m.category }}</td>
+        <td>{{ m.unit }}</td>
+        <td>
+            <input type="number" name="price" value="{{ m.price|int }}" min="0" step="50" style="width:110px;margin:0;">
+            <button type="submit" class="btn btn-sm btn-dark">OK</button>
+          </form>
+        </td>
+        <td class="muted">
+          {% if m.length_cm %}{{ m.length_cm }}×{{ m.width_cm }}×{{ m.height_cm }} cm{% else %}—{% endif %}
+        </td>
+        <td>
+          <form method="post" onsubmit="return confirm('Supprimer ?')">
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="id" value="{{ m.id }}">
+            <button class="btn btn-sm btn-outline">✕</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

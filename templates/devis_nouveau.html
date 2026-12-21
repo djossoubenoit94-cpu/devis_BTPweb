@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Nouveau devis — Devis BTP{% endblock %}
+{% block content %}
+<h1>Nouveau devis</h1>
+<p class="muted mb">Remplissez les informations, puis ajoutez les lignes de matériaux et main-d'œuvre.</p>
+
+<form method="post" class="card">
+  <h2>Type de devis</h2>
+  <div class="row">
+    <label class="card" style="cursor:pointer;">
+      <input type="radio" name="quote_type" value="complet" checked> <strong>Projet complet</strong>
+      <p class="muted">Lots de travaux (fondations, élévation…)</p>
+    </label>
+    <label class="card" style="cursor:pointer;">
+      <input type="radio" name="quote_type" value="specifique"> <strong>Travaux spécifiques</strong>
+      <p class="muted">Une étape ou un corps d'état</p>
+    </label>
+  </div>
+
+  <h2>Client</h2>
+  <div class="row">
+    <div><label>Nom du client *</label><input type="text" name="client_name" value="{{ form.get('client_name','') }}" required></div>
+    <div><label>Téléphone</label><input type="tel" name="client_phone" value="{{ form.get('client_phone','') }}"></div>
+    <div><label>WhatsApp</label><input type="tel" name="client_whatsapp" value="{{ form.get('client_whatsapp','') }}"></div>
+  </div>
+  <div class="row">
+    <div><label>Adresse</label><input type="text" name="client_address"></div>
+    <div><label>Email</label><input type="email" name="client_email"></div>
+  </div>
+
+  <h2>Objet et chantier</h2>
+  <label>Objet du devis *</label>
+  <input type="text" name="title" required placeholder="Ex : Réalisation de dalle charpe en béton étanche">
+  <label>Description</label>
+  <textarea name="description" rows="2"></textarea>
+  <div class="row">
+    <div><label>Commune</label><input type="text" name="site_commune"></div>
+    <div><label>Arrondissement</label><input type="text" name="site_arrondissement"></div>
+    <div><label>Quartier</label><input type="text" name="site_quartier"></div>
+  </div>
+  <div class="row">
+    <div><label>Département</label><input type="text" name="site_department"></div>
+    <div><label>Adresse chantier</label><input type="text" name="site_address"></div>
+    <div><label>Validité (jours)</label><input type="number" name="validity_days" value="30" min="7"></div>
+  </div>
+  <label>Délai d'exécution</label>
+  <input type="text" name="execution_delay" placeholder="Ex : 45 jours">
+  <label>Observations</label>
+  <textarea name="observations" rows="2"></textarea>
+
+  <h2>Lots (projet complet)</h2>
+  <p class="muted">Cochez uniquement les lots concernés</p>
+  <div class="checkbox-list">
+    {% for lot in lots %}
+    <label><input type="checkbox" name="lots" value="{{ lot.code }}"> {{ lot.code }} — {{ lot.title }}</label>
+    {% endfor %}
+  </div>
+
+  <h2>Catégorie (travaux spécifiques)</h2>
+  <select name="specific_category">
+    {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+  </select>
+
+  <button type="submit" class="btn btn-primary btn-block mt">CRÉER LE DEVIS</button>
+</form>
+{% endblock %}

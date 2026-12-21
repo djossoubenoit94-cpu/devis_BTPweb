@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ quote.number }} — Devis BTP{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('devis_list') }}">← Mes devis</a></p>
+<h1>Devis {{ quote.number }}</h1>
+<p class="muted">{{ QUOTE_TYPES.get(quote.quote_type, quote.quote_type) }}
+  {% if quote.avenant_ref %} · {{ quote.avenant_ref }}{% endif %}
+</p>
+
+<div class="stats">
+  <div class="stat"><div class="val" style="font-size:1rem;">{{ quote.client_name or '—' }}</div><div class="lbl">Client</div></div>
+  <div class="stat"><div class="val" style="font-size:1rem;">{{ quote.status }}</div><div class="lbl">Statut</div></div>
+  <div class="stat"><div class="val" style="font-size:1.2rem;">{{ format_fcfa(quote.total_general) }}</div><div class="lbl">Total</div></div>
+</div>
+
+<div class="flex mb">
+  <form method="post" action="{{ url_for('devis_dupliquer', qid=quote.id) }}"><button class="btn btn-outline">Dupliquer</button></form>
+  {% if quote.quote_type != 'avenant' %}
+  <form method="post" action="{{ url_for('devis_avenant', qid=quote.id) }}"><button class="btn btn-outline">Créer avenant</button></form>
+  {% endif %}
+  <a href="{{ url_for('devis_pdf', qid=quote.id) }}" class="btn btn-success">Télécharger PDF</a>
+</div>
+
+<div class="card">
+  <h2>Lignes</h2>
+  {% if lines %}
+  <table>
+    <thead><tr><th>Désignation</th><th>Type</th><th>Qté</th><th>Unité</th><th>P.U.</th><th>Montant</th><th></th></tr></thead>
+    <tbody>
+    {% for ln in lines %}
+      <tr>
+        <td>{{ ln.designation }}</td>
+        <td>{{ 'Matériau' if ln.line_type=='material' else "Main-d'œuvre" }}</td>
+        <td>{{ ln.quantity }}</td>
+        <td>{{ ln.unit }}</td>
+        <td>{{ ln.unit_price|int }}</td>
+        <td><strong>{{ ln.amount|int }}</strong></td>
+        <td>
+          <form method="post" onsubmit="return confirm('Supprimer cette ligne ?')">
+            <input type="hidden" name="action" value="delete_line">
+            <input type="hidden" name="line_id" value="{{ ln.id }}">
+            <button class="btn btn-sm btn-outline">✕</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Aucune ligne. Ajoutez des matériaux ou de la main-d'œuvre.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Ajouter une ligne</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="add_line">
+    <div class="row">
+      <div>
+        <label>Type</label>
+        <select name="line_type">
+          <option value="material">Matériau</option>
+          <option value="labor">Main-d'œuvre</option>
+        </select>
+      </div>
+      {% if lots %}
+      <div>
+        <label>Lot</label>
+        <select name="lot_id">
+          {% for l in lots %}<option value="{{ l.id }}">{{ l.code }} — {{ l.title }}</option>{% endfor %}
+        </select>
+      </div>
+      {% endif %}
+    </div>
+    <label>Désignation * <span class="muted">(ou choisissez dans le catalogue ci-dessous)</span></label>
+    <input type="text" name="designation" list="catalog" required>
+    <datalist id="catalog">
+      {% for m in materials %}<option value="{{ m.name }}">{% endfor %}
+      {% for l in labor %}<option value="{{ l.name }}">{% endfor %}
+    </datalist>
+    <div class="row">
+      <div>
+        <label>Unité</label>
+        <select name="unit">{% for u in units %}<option>{{ u }}</option>{% endfor %}</select>
+      </div>
+      <div><label>Quantité</label><input type="number" name="quantity" value="1" min="0.01" step="0.5"></div>
+      <div><label>Prix unitaire (FCFA)</label><input type="number" name="unit_price" value="0" min="0" step="50"></div>
+    </div>
+    <button type="submit" class="btn btn-primary">Ajouter la ligne</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Frais et totaux</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="update_totals">
+    <div class="row">
+      <div><label>Transport (FCFA)</label><input type="number" name="transport" value="{{ quote.transport|int }}" min="0" step="1000"></div>
+      <div><label>Divers (FCFA)</label><input type="number" name="divers" value="{{ quote.divers|int }}" min="0" step="500"></div>
+      <div><label>Remise (FCFA)</label><input type="number" name="discount" value="{{ quote.discount|int }}" min="0" step="500"></div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Statut</label>
+        <select name="status">
+          {% for s in QUOTE_STATUSES %}<option {% if quote.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label><input type="checkbox" name="tva_enabled" value="1" {% if quote.tva_enabled %}checked{% endif %}> Appliquer TVA</label>
+        <input type="number" name="tva_rate" value="{{ quote.tva_rate or 18 }}" min="0" max="30" step="0.5">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-dark">Enregistrer les totaux</button>
+  </form>
+  <div class="stats mt">
+    <div class="stat"><div class="val" style="font-size:1.1rem;">{{ format_fcfa(quote.total_materials) }}</div><div class="lbl">Matériaux</div></div>
+    <div class="stat"><div class="val" style="font-size:1.1rem;">{{ format_fcfa(quote.total_labor) }}</div><div class="lbl">Main-d'œuvre</div></div>
+    <div class="stat"><div class="val" style="font-size:1.3rem;">{{ format_fcfa(quote.total_general) }}</div><div class="lbl">TOTAL</div></div>
+  </div>
+</div>
+
+<div class="flex">
+  <a href="{{ url_for('devis_pdf', qid=quote.id) }}" class="btn btn-success btn-block">TÉLÉCHARGER LE PDF</a>
+</div>
+<form method="post" class="mt" onsubmit="return confirm('Supprimer définitivement ce devis ?')">
+  <input type="hidden" name="action" value="delete_quote">
+  <button class="btn btn-outline btn-sm">Supprimer ce devis</button>
+</form>
+{% endblock %}

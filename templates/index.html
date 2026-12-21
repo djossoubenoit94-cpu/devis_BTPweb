@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Accueil — Devis BTP{% endblock %}
+{% block content %}
+{% if not company_ready %}
+<div class="alert alert-warning">
+  <strong>Avant de créer un devis :</strong> indiquez le <strong>nom de votre entreprise</strong>
+  et ajoutez votre <strong>logo</strong>. Ils apparaîtront sur chaque PDF.
+  <div class="mt">
+    <a href="{{ url_for('entreprise') }}" class="btn btn-primary">Configurer mon entreprise</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="hero">
+  <h1>Devis BTP</h1>
+  <p>Créez des devis professionnels pour {{ company.name or 'votre entreprise' }}</p>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="val">{{ stats.total or 0 }}</div><div class="lbl">Total devis</div></div>
+  <div class="stat"><div class="val">{{ stats.get('Brouillon', 0) }}</div><div class="lbl">Brouillons</div></div>
+  <div class="stat"><div class="val">{{ (stats.get('En attente', 0) + stats.get('Envoyé', 0)) }}</div><div class="lbl">En attente</div></div>
+  <div class="stat"><div class="val">{{ stats.get('Accepté', 0) }}</div><div class="lbl">Acceptés</div></div>
+</div>
+
+<h2>Que voulez-vous faire ?</h2>
+<div class="grid-3">
+  <a href="{{ url_for('devis_nouveau') }}" class="big-btn">
+    <h3>Nouveau devis</h3>
+    <p>Projet complet ou travaux spécifiques</p>
+  </a>
+  <a href="{{ url_for('devis_list') }}" class="big-btn">
+    <h3>Mes devis</h3>
+    <p>Consulter, modifier, télécharger</p>
+  </a>
+  <a href="{{ url_for('entreprise') }}" class="big-btn">
+    <h3>Mon entreprise</h3>
+    <p>Logo, coordonnées, couleurs</p>
+  </a>
+</div>
+
+{% if recent %}
+<h2>Derniers devis</h2>
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>N°</th><th>Client</th><th>Objet</th><th>Statut</th><th>Total</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for q in recent %}
+      <tr>
+        <td><strong>{{ q.number }}</strong></td>
+        <td>{{ q.client_name or '—' }}</td>
+        <td>{{ q.title or q.object or '—' }}</td>
+        <td>{{ q.status }}</td>
+        <td>{{ format_fcfa(q.total_general) }}</td>
+        <td><a href="{{ url_for('devis_detail', qid=q.id) }}" class="btn btn-sm btn-dark">Ouvrir</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

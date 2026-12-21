@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Mes devis — Devis BTP{% endblock %}
+{% block content %}
+<h1>Mes devis</h1>
+<form method="get" class="card flex" style="align-items:flex-end;">
+  <div style="flex:2">
+    <label>Recherche</label>
+    <input type="text" name="q" value="{{ search }}" placeholder="N°, client…">
+  </div>
+  <div>
+    <label>Statut</label>
+    <select name="status">
+      <option value="">Tous</option>
+      {% for s in QUOTE_STATUSES %}<option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label>Type</label>
+    <select name="type">
+      <option value="">Tous</option>
+      {% for k,v in QUOTE_TYPES.items() %}<option value="{{ k }}" {% if qtype==k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+    </select>
+  </div>
+  <button class="btn btn-dark" type="submit">Filtrer</button>
+  <a href="{{ url_for('devis_nouveau') }}" class="btn btn-primary">Nouveau</a>
+</form>
+
+{% if not quotes %}
+<div class="card"><p class="muted">Aucun devis. Créez-en un.</p></div>
+{% else %}
+<div class="card">
+  <table>
+    <thead><tr><th>N°</th><th>Client</th><th>Objet</th><th>Type</th><th>Statut</th><th>Total</th><th></th></tr></thead>
+    <tbody>
+    {% for q in quotes %}
+      <tr>
+        <td><strong>{{ q.number }}</strong></td>
+        <td>{{ q.client_name or '—' }}</td>
+        <td>{{ q.title or '—' }}{% if q.avenant_ref %}<br><span class="muted">{{ q.avenant_ref }}</span>{% endif %}</td>
+        <td>{{ QUOTE_TYPES.get(q.quote_type, q.quote_type) }}</td>
+        <td>{{ q.status }}</td>
+        <td><strong>{{ format_fcfa(q.total_general) }}</strong></td>
+        <td><a href="{{ url_for('devis_detail', qid=q.id) }}" class="btn btn-sm btn-dark">Ouvrir</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
